@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:18:57 pm'!
-'Description Test that a send to something that was also nil reaches only the methods of the classes it held'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:19:15 pm'!
+'Description Test that a send to something that was also nil says nil does not implement it'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -265,6 +265,15 @@ testASendToSomethingThatWasAlsoNilReachesOnlyTheMethodsOfTheClassesItHeld
 	self
 		assert: (self sendOfTheProbeToWhatItIsHanded at: 'implementors')
 		equals: #('MCPLiveTypingProbe mcpAnswered' 'MCPLiveTypingProbeChild mcpAnswered')! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:19:04 pm (UTC)'!
+testASendToSomethingThatWasAlsoNilSaysNilDoesNotImplementIt
+
+	self sendFromTheProbeToAChildAndNil.
+
+	self
+		assert: (self sendOfTheProbeToWhatItIsHanded at: 'incompleteTypeInfo')
+		equals: #('#mcpAnswered not implemented in UndefinedObject')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:09:17 pm (UTC)'!
 testAServerAnswersTheToolUnwrappedWhenItIsGivenNoDecorator
