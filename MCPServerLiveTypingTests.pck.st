@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:19:15 pm'!
-'Description Test that a send to something that was also nil says nil does not implement it'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:21:37 pm'!
+'Description Add failing test for an instance variable that held nil in a subclass saying so'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -347,6 +347,20 @@ testAVariableThatOnlyHeldNilSaysJustThat
 	self
 		assert: self typesOfTheProbeInstanceVariable
 		equals: (Array with: VariableTypeInfo canBeNilMark)! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:21:25 pm (UTC)'!
+testAnInstanceVariableThatHeldNilInASubclassSaysSoAtTheEndOfItsTypes
+
+	| childClass |
+
+	childClass := self defineProbeHierarchy.
+	childClass new
+		mcpHold: 42;
+		mcpHold: nil.
+
+	self
+		assert: self typesOfTheProbeInstanceVariable
+		equals: (Array with: 'SmallInteger' with: VariableTypeInfo canBeNilMark)! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
 testAnInstanceVariableThatHeldNothingHasNoTypes
