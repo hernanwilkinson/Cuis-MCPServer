@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 4:59:39 pm'!
-'Description Test that moving a method in the actual scope fails when its instance variable held nothing'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 4:59:58 pm'!
+'Description Test that moving a method in the actual scope fails when its parameter held nothing'!
 !provides: 'MCPServerExtraLiveTypingRefactoringsTests' '1.16.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerExtraLiveTypingRefactorings' '0.0.0' '*.*.*'!
@@ -183,6 +183,21 @@ testMovingAMethodInTheActualScopeFailsWhenLiveTypingSawTheInstanceVariableHoldNo
 				assert: anError messageText
 				equals: (MCPMoveMethodInActualScopeDecorator noClassSeenErrorDescriptionFor: 'holder').
 			self assert: (probeClass includesSelector: #mcpAskTheHolder) ]! !
+
+!MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 7:59:55 pm (UTC)'!
+testMovingAMethodInTheActualScopeFailsWhenLiveTypingSawTheParameterHoldNothing
+
+	self compileProbeAskingAParameter.
+
+	self
+		should: [ self moveMethod: 'mcpAsk:' toTheClassHeldBy: 'aTarget' ]
+		raise: Error
+		withExceptionDo: [ :anError |
+			self
+				assert: anError messageText
+				equals: (MCPMoveMethodInActualScopeDecorator noClassSeenErrorDescriptionFor: 'aTarget').
+			self assert: ((probeClass sourceCodeAt: #mcpAsk:)
+				includesSubstring: 'aTarget printString' caseSensitive: true) ]! !
 
 !MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:49 pm (UTC)'!
 testMovingAMethodInTheActualScopeTakesItToTheClassLiveTypingSaw
