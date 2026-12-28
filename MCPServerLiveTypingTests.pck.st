@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:17:41 pm'!
-'Description Test that a variable that held a class lists its metaclass'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:18:20 pm'!
+'Description Test that a send says the unrelated classes its receiver held led by any'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -36,6 +36,14 @@ setUp
 	(probeClass >> #mcpHold:) initializeTypeInformation.
 	(probeClass >> #mcpAnswerSelf) initializeTypeInformation! !
 
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:18:10 pm (UTC)'!
+compileProbeSendingToWhatItIsHanded
+
+	probeClass compile: 'mcpSendTo: anObject
+
+	^anObject ifNotNil: [ anObject mcpAnswered ]' classified: 'probing'.
+	(probeClass >> #mcpSendTo:) initializeTypeInformation! !
+
 !MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 25/Aug/2026, 10:37:32 am (UTC)'!
 defineProbeHierarchy
 
@@ -67,12 +75,51 @@ defineProbeHierarchy
 	^childClass
 ! !
 
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:18:10 pm (UTC)'!
+defineProbeStranger
+
+	"A class outside the hierarchy of the probe that implements the selector too."
+
+	| strangerClass |
+
+	strangerClass := Object subclass: #MCPLiveTypingStranger
+		instanceVariableNames: ''
+		classVariableNames: ''
+		poolDictionaries: ''
+		category: self classCategoryOfTestData.
+	strangerClass compile: 'mcpAnswered
+
+	^3' classified: 'probing'.
+
+	^strangerClass! !
+
 !MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 25/Sep/2026, 3:08:51 pm (UTC)'!
 definitionAnswerOfTheProbe
 
 	^(self jsonAnswerOf: MCPModelStructureToolBox classDefinitionsToolName with: (Dictionary new
 		at: 'classNames' put: 'MCPLiveTypingProbe';
 		yourself)) at: 'MCPLiveTypingProbe'! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:18:10 pm (UTC)'!
+sendFromTheProbeToAChildAndAStranger
+
+	| childClass strangerClass |
+
+	childClass := self defineProbeHierarchy.
+	strangerClass := self defineProbeStranger.
+	self compileProbeSendingToWhatItIsHanded.
+	probeClass new
+		mcpSendTo: childClass new;
+		mcpSendTo: strangerClass new! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:18:10 pm (UTC)'!
+sendOfTheProbeToWhatItIsHanded
+
+	^(self jsonAnswerOf: MCPLiveTypingToolBox messageSendsOfMethodToolName with: (Dictionary new
+		at: 'className' put: 'MCPLiveTypingProbe';
+		at: 'selector' put: 'mcpSendTo:';
+		at: 'sentSelector' put: 'mcpAnswered';
+		yourself)) first! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 25/Sep/2026, 3:08:52 pm (UTC)'!
 sendersAnswerOfTheProbeSelector
@@ -166,6 +213,18 @@ testASendSaysTheClassesItsReceiverHeld
 	self
 		assert: (self sendsOfTheProbeCaller first at: 'receiverTypes')
 		equals: #('MCPLiveTypingProbe')! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:18:10 pm (UTC)'!
+testASendSaysTheUnrelatedClassesItsReceiverHeldLedByAny
+
+	self sendFromTheProbeToAChildAndAStranger.
+
+	self
+		assert: (self sendOfTheProbeToWhatItIsHanded at: 'receiverTypes')
+		equals: (Array
+			with: VariableTypeInfo anyTypeMark
+			with: 'MCPLiveTypingProbeChild'
+			with: 'MCPLiveTypingStranger')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 8/Sep/2026, 11:15:36 pm (UTC)'!
 testASendToSomethingLiveTypingNeverSawReachesNoMethod
