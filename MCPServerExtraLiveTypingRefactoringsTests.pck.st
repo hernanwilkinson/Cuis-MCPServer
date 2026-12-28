@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:00:16 pm'!
-'Description Test that the class to move a method to in the actual scope is Object when unrelated classes were held'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:00:29 pm'!
+'Description Test that moving an instance variable in the actual scope fails when the one it is reached through held nothing'!
 !provides: 'MCPServerExtraLiveTypingRefactoringsTests' '1.16.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerExtraLiveTypingRefactorings' '0.0.0' '*.*.*'!
@@ -120,6 +120,15 @@ makeProbeAlsoHold: anObject
 	holder := anObject' classified: 'probing'.
 	probeClass new mcpHold: anObject! !
 
+!MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:00:26 pm (UTC)'!
+moveInstanceVariable: aVariableName toTheClassHeldBy: anAccessingVariableName
+
+	^self apply: MCPExtraRefactoringToolBox moveInstanceVariableToolName inActualScopeWith: (Dictionary new
+		at: 'className' put: probeClass name;
+		at: 'variableName' put: aVariableName;
+		at: 'accessingThrough' put: anAccessingVariableName;
+		yourself)! !
+
 !MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 7:59:19 pm (UTC)'!
 moveMethod: aSelector toTheClassHeldBy: aReceiverName
 
@@ -234,6 +243,20 @@ testMovingAMethodInTheActualScopeTakesItToTheClassLiveTypingSawAParameterHold
 	self moveMethod: 'mcpAsk:' toTheClassHeldBy: 'aTarget'.
 
 	self assert: (targetClass includesSelector: #mcpAsk)! !
+
+!MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:00:26 pm (UTC)'!
+testMovingAnInstanceVariableInTheActualScopeFailsWhenLiveTypingSawTheOneItIsReachedThroughHoldNothing
+
+	self compileProbeHoldingNothing.
+
+	self
+		should: [ self moveInstanceVariable: 'moved' toTheClassHeldBy: 'holder' ]
+		raise: Error
+		withExceptionDo: [ :anError |
+			self
+				assert: anError messageText
+				equals: (MCPMoveInstanceVariableInActualScopeDecorator noClassSeenErrorDescriptionFor: 'holder').
+			self assert: (probeClass instVarNames includes: 'moved') ]! !
 
 !MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:49 pm (UTC)'!
 testMovingAnInstanceVariableInTheActualScopeTakesItToTheClassLiveTypingSaw
