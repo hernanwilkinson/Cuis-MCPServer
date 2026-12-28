@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:24:05 pm'!
-'Description Ask the live type for the marks a list of types carries'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:25:27 pm'!
+'Description Ask for the types of the instance variable of the probe in one place'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -310,17 +310,14 @@ testAVariableThatHeldAClassListsItsMetaclass
 
 	self assert: self typesOfTheProbeInstanceVariable equals: #('SmallInteger class')! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:25:16 pm (UTC)'!
 testAVariableThatHeldNilSaysSoAtTheEndOfItsTypes
 
 	probeClass new mcpHold: 42.
 	probeClass new mcpHold: nil.
 
 	self
-		assert: (self jsonAnswerOf: MCPLiveTypingToolBox typesOfInstanceVariableToolName with: (Dictionary new
-			at: 'className' put: 'MCPLiveTypingProbe';
-			at: 'variableName' put: 'held';
-			yourself))
+		assert: self typesOfTheProbeInstanceVariable
 		equals: (Array with: 'SmallInteger' with: LiveType canBeNilMark)! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
@@ -362,14 +359,11 @@ testAnInstanceVariableThatHeldNilInASubclassSaysSoAtTheEndOfItsTypes
 		assert: self typesOfTheProbeInstanceVariable
 		equals: (Array with: 'SmallInteger' with: LiveType canBeNilMark)! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:25:16 pm (UTC)'!
 testAnInstanceVariableThatHeldNothingHasNoTypes
 
 	self
-		assert: (self jsonAnswerOf: MCPLiveTypingToolBox typesOfInstanceVariableToolName with: (Dictionary new
-			at: 'className' put: 'MCPLiveTypingProbe';
-			at: 'variableName' put: 'held';
-			yourself))
+		assert: self typesOfTheProbeInstanceVariable
 		equals: #()
 ! !
 
@@ -622,17 +616,14 @@ testTheTypesOfAParameterAreTheClassesItWasSent
 			yourself))
 		equals: (Array with: LiveType anyTypeMark with: 'SmallInteger' with: 'String')! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:25:16 pm (UTC)'!
 testTheTypesOfAVariableAreLedByTheClassTheyAllInheritFrom
 
 	probeClass new mcpHold: 42.
 	probeClass new mcpHold: 1000000000000000000000.
 
 	self
-		assert: (self jsonAnswerOf: MCPLiveTypingToolBox typesOfInstanceVariableToolName with: (Dictionary new
-			at: 'className' put: 'MCPLiveTypingProbe';
-			at: 'variableName' put: 'held';
-			yourself))
+		assert: self typesOfTheProbeInstanceVariable
 		equals: #('Integer' 'LargePositiveInteger' 'SmallInteger')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
@@ -646,17 +637,14 @@ testTheTypesOfAVariableAreListedInAlphabeticalOrderWhateverTheOrderItHeldThemIn
 		assert: self typesOfTheProbeInstanceVariable
 		equals: (Array with: LiveType anyTypeMark with: 'SmallInteger' with: 'String')! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:25:16 pm (UTC)'!
 testTheTypesOfAnInstanceVariableAreTheClassesItHeld
 
 	probeClass new mcpHold: 42.
 	probeClass new mcpHold: 'a string'.
 
 	self
-		assert: (self jsonAnswerOf: MCPLiveTypingToolBox typesOfInstanceVariableToolName with: (Dictionary new
-			at: 'className' put: 'MCPLiveTypingProbe';
-			at: 'variableName' put: 'held';
-			yourself))
+		assert: self typesOfTheProbeInstanceVariable
 		equals: (Array with: LiveType anyTypeMark with: 'SmallInteger' with: 'String')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tools under test' stamp: 'HAW 25/Sep/2026, 3:09:17 pm (UTC)'!
