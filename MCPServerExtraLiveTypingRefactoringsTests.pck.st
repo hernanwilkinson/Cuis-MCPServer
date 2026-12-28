@@ -1,5 +1,5 @@
-'From Cuis7.9 [latest update: #8184] on 25 September 2026 at 4:24:23 pm'!
-'Description Name the tests after the tool boxes they test'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 4:59:21 pm'!
+'Description Test that moving a method in the actual scope takes it to the class a parameter held'!
 !provides: 'MCPServerExtraLiveTypingRefactoringsTests' '1.16.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerExtraLiveTypingRefactorings' '0.0.0' '*.*.*'!
@@ -39,6 +39,14 @@ apply: aToolName inActualScopeWith: anArguments
 		put: MCPActualScopeRefactoringDecorator actualScopeName.
 
 	^(self toolNamed: aToolName) valueWithArguments: anArguments! !
+
+!MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 7:59:19 pm (UTC)'!
+compileProbeAskingAParameter
+
+	probeClass compile: 'mcpAsk: aTarget
+
+	^aTarget printString' classified: 'probing'.
+	(probeClass >> #mcpAsk:) initializeTypeInformation! !
 
 !MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'test support' stamp: 'HAW 1/Sep/2026, 4:31:15 pm (UTC)'!
 compileProbeHoldingATarget
@@ -90,6 +98,15 @@ gatherFirstParameterOf: aSelector
 		at: 'selector' put: aSelector;
 		at: 'newClassName' put: 'MCPExtraLiveTypingRefactoringParameters';
 		at: 'parameterNames' put: 'aFirst';
+		yourself)! !
+
+!MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 7:59:19 pm (UTC)'!
+moveMethod: aSelector toTheClassHeldBy: aReceiverName
+
+	^self apply: MCPExtraRefactoringToolBox moveMethodToolName inActualScopeWith: (Dictionary new
+		at: 'className' put: probeClass name;
+		at: 'selector' put: aSelector;
+		at: 'receiver' put: aReceiverName;
 		yourself)! !
 
 !MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'test support' stamp: 'HAW 25/Aug/2026, 12:28:39 pm (UTC)'!
@@ -155,6 +172,19 @@ testMovingAMethodInTheActualScopeTakesItToTheClassLiveTypingSaw
 		yourself).
 
 	self assert: (targetClass includesSelector: #mcpAskTheHolder)! !
+
+!MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 7:59:19 pm (UTC)'!
+testMovingAMethodInTheActualScopeTakesItToTheClassLiveTypingSawAParameterHold
+
+	| targetClass |
+
+	targetClass := self compileProbeHoldingATarget.
+	self compileProbeAskingAParameter.
+	probeClass new mcpAsk: targetClass new.
+
+	self moveMethod: 'mcpAsk:' toTheClassHeldBy: 'aTarget'.
+
+	self assert: (targetClass includesSelector: #mcpAsk)! !
 
 !MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:49 pm (UTC)'!
 testMovingAnInstanceVariableInTheActualScopeTakesItToTheClassLiveTypingSaw
