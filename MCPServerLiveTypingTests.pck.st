@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:18:20 pm'!
-'Description Test that a send says the unrelated classes its receiver held led by any'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:18:38 pm'!
+'Description Test that a send reaches the methods of every class its receiver held when they share no hierarchy'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -195,6 +195,15 @@ testASendReachesTheMethodsItsReceiverClassesReallyImplement
 	self
 		assert: (self sendsOfTheProbeCaller first at: 'implementors')
 		equals: #('MCPLiveTypingProbe mcpAnswered' 'MCPLiveTypingProbeChild mcpAnswered')! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:18:27 pm (UTC)'!
+testASendReachesTheMethodsOfEveryClassItsReceiverHeldWhenTheyShareNoHierarchy
+
+	self sendFromTheProbeToAChildAndAStranger.
+
+	self
+		assert: (self sendOfTheProbeToWhatItIsHanded at: 'implementors')
+		equals: #('MCPLiveTypingProbe mcpAnswered' 'MCPLiveTypingProbeChild mcpAnswered' 'MCPLiveTypingStranger mcpAnswered')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 8/Sep/2026, 11:15:33 pm (UTC)'!
 testASendSaysTheClassesItAnswered
