@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 4:59:58 pm'!
-'Description Test that moving a method in the actual scope fails when its parameter held nothing'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:00:16 pm'!
+'Description Test that the class to move a method to in the actual scope is Object when unrelated classes were held'!
 !provides: 'MCPServerExtraLiveTypingRefactoringsTests' '1.16.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerExtraLiveTypingRefactorings' '0.0.0' '*.*.*'!
@@ -111,6 +111,14 @@ gatherFirstParameterOf: aSelector
 		at: 'newClassName' put: 'MCPExtraLiveTypingRefactoringParameters';
 		at: 'parameterNames' put: 'aFirst';
 		yourself)! !
+
+!MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:00:13 pm (UTC)'!
+makeProbeAlsoHold: anObject
+
+	probeClass compile: 'mcpHold: anObject
+
+	holder := anObject' classified: 'probing'.
+	probeClass new mcpHold: anObject! !
 
 !MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 7:59:19 pm (UTC)'!
 moveMethod: aSelector toTheClassHeldBy: aReceiverName
@@ -265,6 +273,20 @@ testMovingAnInstanceVariableTakesTheActualScopeThroughTheToolThatIsToldTheClass
 			yourself).
 
 	self assert: (targetClass instVarNames includes: 'moved')! !
+
+!MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:00:13 pm (UTC)'!
+testTheClassToMoveAMethodToInTheActualScopeIsObjectWhenLiveTypingSawUnrelatedClassesHeld
+
+	"The class is asked for instead of moving to it, because moving would leave a method in Object."
+
+	self compileProbeHoldingATarget.
+	self makeProbeAlsoHold: 3.
+
+	self
+		assert: ((self toolNamed: MCPExtraRefactoringToolBox moveMethodToolName)
+			classHeldBy: 'holder'
+			in: probeClass >> #mcpAskTheHolder)
+		equals: Object! !
 
 !MCPExtraRefactoringToolBoxInActualScopeTest methodsFor: 'tools under test' stamp: 'HAW 25/Sep/2026, 3:09:17 pm (UTC)'!
 toolBoxClasses
