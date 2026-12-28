@@ -1,5 +1,5 @@
-'From Cuis7.9 [latest update: #8184] on 25 September 2026 at 1:48:14 pm'!
-'Description Name the tool groups as tool boxes'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:00:59 pm'!
+'Description Find the class to move to in the actual scope from the live type of the variable'!
 !provides: 'MCPServerExtraLiveTypingRefactorings' '1.16.0'!
 !requires: 'ExtraRefactoringsLiveTyping' '0.0.0' '*.*.*'!
 !requires: 'MCPServer' '0.0.0' '*.*.*'!
@@ -92,16 +92,15 @@ description
 	^self decoratee description ,
 		' It also takes actual as the scope, which moves it to the class LiveTyping saw the instance variable it is reached through hold, so the class it is moved to is found instead of named.'! !
 
-!MCPMoveInstanceVariableInActualScopeDecorator methodsFor: 'actual types' stamp: 'HAW 2/Sep/2026, 8:54:16 pm (UTC)'!
+!MCPMoveInstanceVariableInActualScopeDecorator methodsFor: 'actual types' stamp: 'HAW 28/Dec/2026, 8:00:56 pm (UTC)'!
 classHeldBy: anInstanceVariableName of: aClass
 
 	"Answer the one class LiveTyping saw an instance variable hold, which is the class a
 	refactoring moves to when a client does not name it. A variable of code that has not run
 	held none, and then there is nothing to move to."
 
-	^aClass
-		commonSupertypeOfInstanceVariableNamed: anInstanceVariableName
-		ifNoTypes: [ self error: (self class noClassSeenErrorDescriptionFor: anInstanceVariableName) ]! !
+	^(aClass liveTypeOfInstanceVariableNamed: anInstanceVariableName)
+		commonSuperclassIfNone: [ self error: (self class noClassSeenErrorDescriptionFor: anInstanceVariableName) ]! !
 
 !MCPMoveInstanceVariableInActualScopeDecorator methodsFor: 'properties' stamp: 'HAW 7/Sep/2026, 11:44:16 pm (UTC)'!
 properties
@@ -160,7 +159,7 @@ isAskedForTheActualScopeIn: anArguments
 	^(super isAskedForTheActualScopeIn: anArguments)
 		and: [ (smalltalk includesKey: (anArguments at: MCPExtraRefactoringToolBox receiverPropertyName ifAbsent: [ '' ]) asSymbol) not ]! !
 
-!MCPMoveMethodInActualScopeDecorator methodsFor: 'actual types' stamp: 'HAW 2/Sep/2026, 8:54:08 pm (UTC)'!
+!MCPMoveMethodInActualScopeDecorator methodsFor: 'actual types' stamp: 'HAW 28/Dec/2026, 8:00:56 pm (UTC)'!
 classHeldBy: aVariableName in: aMethod
 
 	"Answer the one class LiveTyping saw a variable of a method hold. A parameter of the method
@@ -171,20 +170,19 @@ classHeldBy: aVariableName in: aMethod
 		ifFalse: [ ^self classHeldBy: aVariableName of: aMethod methodClass ].
 
 	^(aMethod
-		typeInfoOfVariableNamed: aVariableName
+		liveTypeOfVariableNamed: aVariableName
 		ifAbsent: [ self error: (self class noClassSeenErrorDescriptionFor: aVariableName) ])
-			commonSupertypeIfNoTypes: [ self error: (self class noClassSeenErrorDescriptionFor: aVariableName) ]! !
+			commonSuperclassIfNone: [ self error: (self class noClassSeenErrorDescriptionFor: aVariableName) ]! !
 
-!MCPMoveMethodInActualScopeDecorator methodsFor: 'actual types' stamp: 'HAW 2/Sep/2026, 8:54:08 pm (UTC)'!
+!MCPMoveMethodInActualScopeDecorator methodsFor: 'actual types' stamp: 'HAW 28/Dec/2026, 8:00:56 pm (UTC)'!
 classHeldBy: anInstanceVariableName of: aClass
 
 	"Answer the one class LiveTyping saw an instance variable hold, which is the class a
 	refactoring moves to when a client does not name it. A variable of code that has not run
 	held none, and then there is nothing to move to."
 
-	^aClass
-		commonSupertypeOfInstanceVariableNamed: anInstanceVariableName
-		ifNoTypes: [ self error: (self class noClassSeenErrorDescriptionFor: anInstanceVariableName) ]! !
+	^(aClass liveTypeOfInstanceVariableNamed: anInstanceVariableName)
+		commonSuperclassIfNone: [ self error: (self class noClassSeenErrorDescriptionFor: anInstanceVariableName) ]! !
 
 !MCPMoveMethodInActualScopeDecorator methodsFor: 'properties' stamp: 'HAW 25/Sep/2026, 3:08:49 pm (UTC)'!
 properties
