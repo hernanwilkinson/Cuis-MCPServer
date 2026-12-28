@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:16:47 pm'!
-'Description Test that a variable that only held nil says just that'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:17:08 pm'!
+'Description Test that a variable that held unrelated classes and nil is led by any and says nil at the end'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -218,6 +218,22 @@ testAVariableThatHeldNilSaysSoAtTheEndOfItsTypes
 			at: 'variableName' put: 'held';
 			yourself))
 		equals: (Array with: 'SmallInteger' with: VariableTypeInfo canBeNilMark)! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:16:59 pm (UTC)'!
+testAVariableThatHeldUnrelatedClassesAndNilIsLedByAnyAndSaysNilAtTheEnd
+
+	probeClass new
+		mcpHold: 42;
+		mcpHold: 'a string';
+		mcpHold: nil.
+
+	self
+		assert: self typesOfTheProbeInstanceVariable
+		equals: (Array
+			with: VariableTypeInfo anyTypeMark
+			with: 'SmallInteger'
+			with: 'String'
+			with: VariableTypeInfo canBeNilMark)! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:16:39 pm (UTC)'!
 testAVariableThatOnlyHeldNilSaysJustThat
