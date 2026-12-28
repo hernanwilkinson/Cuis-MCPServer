@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:21:37 pm'!
-'Description Add failing test for an instance variable that held nil in a subclass saying so'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:24:05 pm'!
+'Description Ask the live type for the marks a list of types carries'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -234,7 +234,7 @@ testASendSaysTheClassesItsReceiverHeld
 		assert: (self sendsOfTheProbeCaller first at: 'receiverTypes')
 		equals: #('MCPLiveTypingProbe')! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:18:10 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
 testASendSaysTheUnrelatedClassesItsReceiverHeldLedByAny
 
 	self sendFromTheProbeToAChildAndAStranger.
@@ -242,7 +242,7 @@ testASendSaysTheUnrelatedClassesItsReceiverHeldLedByAny
 	self
 		assert: (self sendOfTheProbeToWhatItIsHanded at: 'receiverTypes')
 		equals: (Array
-			with: VariableTypeInfo anyTypeMark
+			with: LiveType anyTypeMark
 			with: 'MCPLiveTypingProbeChild'
 			with: 'MCPLiveTypingStranger')! !
 
@@ -310,7 +310,7 @@ testAVariableThatHeldAClassListsItsMetaclass
 
 	self assert: self typesOfTheProbeInstanceVariable equals: #('SmallInteger class')! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
 testAVariableThatHeldNilSaysSoAtTheEndOfItsTypes
 
 	probeClass new mcpHold: 42.
@@ -321,9 +321,9 @@ testAVariableThatHeldNilSaysSoAtTheEndOfItsTypes
 			at: 'className' put: 'MCPLiveTypingProbe';
 			at: 'variableName' put: 'held';
 			yourself))
-		equals: (Array with: 'SmallInteger' with: VariableTypeInfo canBeNilMark)! !
+		equals: (Array with: 'SmallInteger' with: LiveType canBeNilMark)! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:16:59 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
 testAVariableThatHeldUnrelatedClassesAndNilIsLedByAnyAndSaysNilAtTheEnd
 
 	probeClass new
@@ -334,21 +334,21 @@ testAVariableThatHeldUnrelatedClassesAndNilIsLedByAnyAndSaysNilAtTheEnd
 	self
 		assert: self typesOfTheProbeInstanceVariable
 		equals: (Array
-			with: VariableTypeInfo anyTypeMark
+			with: LiveType anyTypeMark
 			with: 'SmallInteger'
 			with: 'String'
-			with: VariableTypeInfo canBeNilMark)! !
+			with: LiveType canBeNilMark)! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:16:39 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
 testAVariableThatOnlyHeldNilSaysJustThat
 
 	probeClass new mcpHold: nil.
 
 	self
 		assert: self typesOfTheProbeInstanceVariable
-		equals: (Array with: VariableTypeInfo canBeNilMark)! !
+		equals: (Array with: LiveType canBeNilMark)! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:21:25 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
 testAnInstanceVariableThatHeldNilInASubclassSaysSoAtTheEndOfItsTypes
 
 	| childClass |
@@ -360,7 +360,7 @@ testAnInstanceVariableThatHeldNilInASubclassSaysSoAtTheEndOfItsTypes
 
 	self
 		assert: self typesOfTheProbeInstanceVariable
-		equals: (Array with: 'SmallInteger' with: VariableTypeInfo canBeNilMark)! !
+		equals: (Array with: 'SmallInteger' with: LiveType canBeNilMark)! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
 testAnInstanceVariableThatHeldNothingHasNoTypes
@@ -608,7 +608,7 @@ testTheToolsAreOfferedByEveryServer
 			MCPLiveTypingToolBox returnTypesOfMethodToolName.
 			MCPLiveTypingToolBox messageSendsOfMethodToolName })! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
 testTheTypesOfAParameterAreTheClassesItWasSent
 
 	probeClass new mcpHold: 42.
@@ -620,7 +620,7 @@ testTheTypesOfAParameterAreTheClassesItWasSent
 			at: 'selector' put: 'mcpHold:';
 			at: 'variableName' put: 'anObject';
 			yourself))
-		equals: (Array with: VariableTypeInfo anyTypeMark with: 'SmallInteger' with: 'String')! !
+		equals: (Array with: LiveType anyTypeMark with: 'SmallInteger' with: 'String')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
 testTheTypesOfAVariableAreLedByTheClassTheyAllInheritFrom
@@ -635,7 +635,7 @@ testTheTypesOfAVariableAreLedByTheClassTheyAllInheritFrom
 			yourself))
 		equals: #('Integer' 'LargePositiveInteger' 'SmallInteger')! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:17:15 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
 testTheTypesOfAVariableAreListedInAlphabeticalOrderWhateverTheOrderItHeldThemIn
 
 	probeClass new
@@ -644,9 +644,9 @@ testTheTypesOfAVariableAreListedInAlphabeticalOrderWhateverTheOrderItHeldThemIn
 
 	self
 		assert: self typesOfTheProbeInstanceVariable
-		equals: (Array with: VariableTypeInfo anyTypeMark with: 'SmallInteger' with: 'String')! !
+		equals: (Array with: LiveType anyTypeMark with: 'SmallInteger' with: 'String')! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:23:54 pm (UTC)'!
 testTheTypesOfAnInstanceVariableAreTheClassesItHeld
 
 	probeClass new mcpHold: 42.
@@ -657,7 +657,7 @@ testTheTypesOfAnInstanceVariableAreTheClassesItHeld
 			at: 'className' put: 'MCPLiveTypingProbe';
 			at: 'variableName' put: 'held';
 			yourself))
-		equals: (Array with: VariableTypeInfo anyTypeMark with: 'SmallInteger' with: 'String')! !
+		equals: (Array with: LiveType anyTypeMark with: 'SmallInteger' with: 'String')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tools under test' stamp: 'HAW 25/Sep/2026, 3:09:17 pm (UTC)'!
 toolBoxClasses
