@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:17:08 pm'!
-'Description Test that a variable that held unrelated classes and nil is led by any and says nil at the end'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:17:25 pm'!
+'Description Test that the types of a variable are listed in alphabetical order whatever the order it held them in'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -516,6 +516,17 @@ testTheTypesOfAVariableAreLedByTheClassTheyAllInheritFrom
 			at: 'variableName' put: 'held';
 			yourself))
 		equals: #('Integer' 'LargePositiveInteger' 'SmallInteger')! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:17:15 pm (UTC)'!
+testTheTypesOfAVariableAreListedInAlphabeticalOrderWhateverTheOrderItHeldThemIn
+
+	probeClass new
+		mcpHold: 'a string';
+		mcpHold: 42.
+
+	self
+		assert: self typesOfTheProbeInstanceVariable
+		equals: (Array with: VariableTypeInfo anyTypeMark with: 'SmallInteger' with: 'String')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
 testTheTypesOfAnInstanceVariableAreTheClassesItHeld
