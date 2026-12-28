@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:17:25 pm'!
-'Description Test that the types of a variable are listed in alphabetical order whatever the order it held them in'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:17:41 pm'!
+'Description Test that a variable that held a class lists its metaclass'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -205,6 +205,13 @@ testAServerAnswersTheToolWrappedByTheDecoratorItIsGiven
 
 	self assert: ((aServer toolNamed: MCPMethodTypesDecorator decoratedToolName) description
 		includesSubString: MCPLiveTypingToolBox howTypesAreListedDescription)! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:17:32 pm (UTC)'!
+testAVariableThatHeldAClassListsItsMetaclass
+
+	probeClass new mcpHold: SmallInteger.
+
+	self assert: self typesOfTheProbeInstanceVariable equals: #('SmallInteger class')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
 testAVariableThatHeldNilSaysSoAtTheEndOfItsTypes
