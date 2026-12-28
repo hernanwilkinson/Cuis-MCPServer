@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:18:38 pm'!
-'Description Test that a send reaches the methods of every class its receiver held when they share no hierarchy'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:18:57 pm'!
+'Description Test that a send to something that was also nil reaches only the methods of the classes it held'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -111,6 +111,17 @@ sendFromTheProbeToAChildAndAStranger
 	probeClass new
 		mcpSendTo: childClass new;
 		mcpSendTo: strangerClass new! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:18:46 pm (UTC)'!
+sendFromTheProbeToAChildAndNil
+
+	| childClass |
+
+	childClass := self defineProbeHierarchy.
+	self compileProbeSendingToWhatItIsHanded.
+	probeClass new
+		mcpSendTo: childClass new;
+		mcpSendTo: nil! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:18:10 pm (UTC)'!
 sendOfTheProbeToWhatItIsHanded
@@ -245,6 +256,15 @@ testASendToSomethingLiveTypingNeverSawReachesNoMethod
 
 	self assert: (sendToAnythingElse at: 'receiverTypes') isEmpty.
 	self assert: (sendToAnythingElse at: 'implementors') isEmpty! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:18:46 pm (UTC)'!
+testASendToSomethingThatWasAlsoNilReachesOnlyTheMethodsOfTheClassesItHeld
+
+	self sendFromTheProbeToAChildAndNil.
+
+	self
+		assert: (self sendOfTheProbeToWhatItIsHanded at: 'implementors')
+		equals: #('MCPLiveTypingProbe mcpAnswered' 'MCPLiveTypingProbeChild mcpAnswered')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:09:17 pm (UTC)'!
 testAServerAnswersTheToolUnwrappedWhenItIsGivenNoDecorator
