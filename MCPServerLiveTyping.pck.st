@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:23:39 pm'!
-'Description Describe a message send from the live types of its receiver and of what it answers'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:24:55 pm'!
+'Description Remove the listing of types from the type info that the live type replaces'!
 !provides: 'MCPServerLiveTyping' '1.27.0'!
 !requires: 'MCPServer' '0.0.0' '*.*.*'!
 !requires: 'LiveTyping' '0.0.0' '*.*.*'!
@@ -613,54 +613,6 @@ commonSupertypeName
 describedTypesNames
 
 	^type describedTypesNames copyWith: self class canBeNilMark! !
-
-!VariableTypeInfo methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 1/Sep/2026, 6:58:50 pm (UTC)'!
-commonSupertypeName
-
-	^self
-		withCommonSupertypeDo: [ :aCommonSupertype | aCommonSupertype typeName asString ]
-		ifGeneric: [ :aGenericSupertype | self class anyTypeMark ]! !
-
-!VariableTypeInfo methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 1/Sep/2026, 6:58:40 pm (UTC)'!
-describedTypesNames
-
-	"Answer my types the way they are printed, as a list: led by the name of the one they all
-	inherit from, or by any when they share none, and closed by can be nil when nil was one of
-	them. A class name is capitalized and a mark is not, so one is told from the other."
-
-	| describedNames typesNames |
-
-	typesNames := self typesNamesWithoutNil.
-	describedNames := OrderedCollection new.
-	typesNames size > 1 ifTrue: [ describedNames add: self commonSupertypeName ].
-	describedNames addAll: typesNames.
-	self includesNil ifTrue: [ describedNames add: self class canBeNilMark ].
-
-	^describedNames asArray! !
-
-!VariableTypeInfo methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 1/Sep/2026, 6:58:46 pm (UTC)'!
-typesNamesWithoutNil
-
-	"Answer the names of my types leaving nil out, because that nil was assigned is said by a
-	mark of its own and not by naming the class of nil among the classes a variable held."
-
-	^((self types reject: [ :eachType | eachType = UndefinedObject ])
-		collect: [ :eachType | eachType typeName asString ]) asArray sort! !
-
-!VariableTypeInfo class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
-anyTypeMark
-
-	^LiveType anyTypeMark! !
-
-!VariableTypeInfo class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
-canBeNilMark
-
-	^LiveType canBeNilMark! !
-
-!VariableTypeInfo class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 8/Sep/2026, 11:14:40 pm (UTC)'!
-describedTypesNamesOf: someTypes
-
-	^(self new initializeRawTypes: someTypes asArray) describedTypesNames! !
 
 !VariablesTypes methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
 addDescribedTypesNamesByVariableTo: aDictionaryOfTypesNamesByVariable
