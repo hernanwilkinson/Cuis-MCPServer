@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:22:20 pm'!
-'Description List the types a variable held and a method answered from their live type'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:23:39 pm'!
+'Description Describe a message send from the live types of its receiver and of what it answers'!
 !provides: 'MCPServerLiveTyping' '1.27.0'!
 !requires: 'MCPServer' '0.0.0' '*.*.*'!
 !requires: 'LiveTyping' '0.0.0' '*.*.*'!
@@ -470,38 +470,38 @@ selector
 
 	^node selector key! !
 
-!MCPMessageSend methodsFor: 'types' stamp: 'HAW 8/Sep/2026, 11:14:32 pm (UTC)'!
-implementorsFor: someReceiverTypes
+!MCPMessageSend methodsFor: 'types' stamp: 'HAW 28/Dec/2026, 8:22:47 pm (UTC)'!
+implementorsFor: aReceiverLiveType
 
-	^(someReceiverTypes inject: Set new into: [ :someImplementors :eachType |
+	^(aReceiverLiveType classes inject: Set new into: [ :someImplementors :eachClass |
 		someImplementors
-			addAll: (smalltalk actualImplementorsOf: self selector in: eachType);
+			addAll: (smalltalk actualImplementorsOf: self selector in: eachClass);
 			yourself ])
 		reject: [ :eachImplementor | eachImplementor isKindOf: NotImplementedMethod ]! !
 
-!MCPMessageSend methodsFor: 'types' stamp: 'HAW 8/Sep/2026, 11:14:28 pm (UTC)'!
-receiverTypes
+!MCPMessageSend methodsFor: 'types' stamp: 'HAW 28/Dec/2026, 8:22:47 pm (UTC)'!
+receiverLiveType
 
-	^node receiverTypesIn: method addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
+	^node receiverOrCascadeReceiver liveTypeIn: method addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
 
-!MCPMessageSend methodsFor: 'types' stamp: 'HAW 8/Sep/2026, 11:14:30 pm (UTC)'!
-returnTypes
+!MCPMessageSend methodsFor: 'types' stamp: 'HAW 28/Dec/2026, 8:22:47 pm (UTC)'!
+returnLiveType
 
-	^node typesIn: method addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
+	^node liveTypeIn: method addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
 
-!MCPMessageSend methodsFor: 'describing' stamp: 'HAW 8/Sep/2026, 11:14:34 pm (UTC)'!
+!MCPMessageSend methodsFor: 'describing' stamp: 'HAW 28/Dec/2026, 8:22:47 pm (UTC)'!
 description
 
-	| receiverTypes |
+	| receiverLiveType |
 
-	receiverTypes := self receiverTypes.
+	receiverLiveType := self receiverLiveType.
 
 	^OrderedDictionary new
 		at: 'selector' put: self selector asString;
 		at: 'receiver' put: self receiverSource;
-		at: 'receiverTypes' put: (VariableTypeInfo describedTypesNamesOf: receiverTypes);
-		at: 'implementors' put: (self namesOf: (self implementorsFor: receiverTypes));
-		at: 'returnTypes' put: (VariableTypeInfo describedTypesNamesOf: self returnTypes);
+		at: 'receiverTypes' put: receiverLiveType describedTypesNames;
+		at: 'implementors' put: (self namesOf: (self implementorsFor: receiverLiveType));
+		at: 'returnTypes' put: self returnLiveType describedTypesNames;
 		at: 'incompleteTypeInfo' put: self incompleteTypeInfoDescriptions;
 		yourself! !
 
