@@ -1,5 +1,5 @@
-'From Cuis7.9 [latest update: #8184] on 25 September 2026 at 4:24:33 pm'!
-'Description Name the tests after the tool boxes they test'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:16:47 pm'!
+'Description Test that a variable that only held nil says just that'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -96,6 +96,14 @@ sourceAnswerOfTheProbe
 	^(self jsonAnswerOf: MCPModelStructureToolBox methodSourcesToolName with: (Dictionary new
 		at: 'methods' put: 'MCPLiveTypingProbe>>mcpHold:';
 		yourself)) at: 'MCPLiveTypingProbe>>#mcpHold:'! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:16:39 pm (UTC)'!
+typesOfTheProbeInstanceVariable
+
+	^self jsonAnswerOf: MCPLiveTypingToolBox typesOfInstanceVariableToolName with: (Dictionary new
+		at: 'className' put: 'MCPLiveTypingProbe';
+		at: 'variableName' put: 'held';
+		yourself)! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
 testAClassThatAnswersTheSelectorNowhereIsLeftOutUnlessAskedFor
@@ -210,6 +218,15 @@ testAVariableThatHeldNilSaysSoAtTheEndOfItsTypes
 			at: 'variableName' put: 'held';
 			yourself))
 		equals: (Array with: 'SmallInteger' with: VariableTypeInfo canBeNilMark)! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 8:16:39 pm (UTC)'!
+testAVariableThatOnlyHeldNilSaysJustThat
+
+	probeClass new mcpHold: nil.
+
+	self
+		assert: self typesOfTheProbeInstanceVariable
+		equals: (Array with: VariableTypeInfo canBeNilMark)! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 3:08:56 pm (UTC)'!
 testAnInstanceVariableThatHeldNothingHasNoTypes
