@@ -1,5 +1,5 @@
-'From Cuis7.9 [latest update: #8184] on 25 September 2026 at 1:47:53 pm'!
-'Description Name the tool groups as tool boxes'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:22:20 pm'!
+'Description List the types a variable held and a method answered from their live type'!
 !provides: 'MCPServerLiveTyping' '1.27.0'!
 !requires: 'MCPServer' '0.0.0' '*.*.*'!
 !requires: 'LiveTyping' '0.0.0' '*.*.*'!
@@ -67,16 +67,16 @@ MCPMessageSend class
 	instanceVariableNames: ''!
 
 
-!MCPActualImplementorsDecorator commentStamp: '<historical>' prior: 0!
+!MCPActualImplementorsDecorator commentStamp: '<historical>'!
 I add to the methods that implement a selector the ones a send to an object of a named class could really reach.!
 
-!MCPActualSendersDecorator commentStamp: '<historical>' prior: 0!
+!MCPActualSendersDecorator commentStamp: '<historical>'!
 I add to the methods that write a selector the ones LiveTyping saw really sending it to an object that implements it, which are the ones a refactoring of the selector has to change.!
 
-!MCPMethodTypesDecorator commentStamp: '<historical>' prior: 0!
+!MCPMethodTypesDecorator commentStamp: '<historical>'!
 I add to the source of a method the classes LiveTyping saw it answer and saw its parameters and temporaries hold while the image ran.!
 
-!MCPLiveTypingToolBox commentStamp: '<historical>' prior: 0!
+!MCPLiveTypingToolBox commentStamp: '<historical>'!
 I am the tools that read the type information LiveTyping gathers.
 
 Types here are what was seen and not what was declared: they are the classes a variable held, a parameter was sent or a method answered while the image ran, so code that has not run yet has none.!
@@ -239,10 +239,10 @@ valueWithArguments: anArguments
 
 	^Json render: answer! !
 
-!MCPMethodTypesDecorator methodsFor: 'types' stamp: 'HAW 1/Sep/2026, 6:59:55 pm (UTC)'!
+!MCPMethodTypesDecorator methodsFor: 'types' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
 returnTypeNamesOf: aMethod
 
-	^aMethod returnTypeInfo describedTypesNames! !
+	^aMethod returnLiveType describedTypesNames! !
 
 !MCPMethodTypesDecorator methodsFor: 'types' stamp: 'HAW 1/Sep/2026, 6:59:51 pm (UTC)'!
 variableTypeNamesOf: aMethod
@@ -346,12 +346,12 @@ messageSendsOfMethodTool
 		executingWith: [ :aMethod :aSentSelector |
 			Json render: ((self messageSendsOf: aMethod named: aSentSelector) collect: [ :eachSend | eachSend description ]) ]! !
 
-!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 1/Sep/2026, 7:00:19 pm (UTC)'!
-renderTypeNames: aTypeInfo
+!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
+renderTypeNames: aLiveType
 
-	^Json render: aTypeInfo describedTypesNames! !
+	^Json render: aLiveType describedTypesNames! !
 
-!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 3/Sep/2026, 9:30:12 pm (UTC)'!
+!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
 returnTypesOfMethodTool
 
 	^MCPPluggableTool
@@ -359,7 +359,7 @@ returnTypesOfMethodTool
 		describedBy: 'List the classes a method has answered while the image ran. The name self means it answered its receiver.',
 			self class howTypesAreListedDescription
 		properties: { MCPMethodProperty default }
-		executingWith: [ :aMethod | self renderTypeNames: aMethod returnTypeInfo ]! !
+		executingWith: [ :aMethod | self renderTypeNames: aMethod returnLiveType ]! !
 
 !MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 7/Sep/2026, 11:15:20 pm (UTC)'!
 typesOfEveryInstanceVariableTool
@@ -372,7 +372,7 @@ typesOfEveryInstanceVariableTool
 		executingWith: [ :aClass |
 			Json render: aClass instanceVariablesTypes describedTypesNamesByVariable ]! !
 
-!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 7/Sep/2026, 11:19:16 pm (UTC)'!
+!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
 typesOfInstanceVariableTool
 
 	^MCPPluggableTool
@@ -381,11 +381,11 @@ typesOfInstanceVariableTool
 			self class howTypesAreListedDescription
 		properties: { MCPInstanceVariableProperty default }
 		executingWith: [ :aClass :aVariableName |
-			self renderTypeNames: (aClass instanceVariablesTypes
-				typeInfoOf: aVariableName
+			self renderTypeNames: (aClass
+				liveTypeOfInstanceVariableNamed: aVariableName
 				ifAbsent: [ self error: (MCPServer instanceVariableNotFoundErrorDescriptionFor: aVariableName in: aClass) ]) ]! !
 
-!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 7/Sep/2026, 11:44:16 pm (UTC)'!
+!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
 typesOfMethodVariableTool
 
 	^MCPPluggableTool
@@ -397,7 +397,7 @@ typesOfMethodVariableTool
 			MCPPlainProperty named: 'variableName' describedBy: 'Name of the parameter or temporary' }
 		executingWith: [ :aMethod :aVariableName |
 			self renderTypeNames: (aMethod
-				typeInfoOfVariableNamed: aVariableName
+				liveTypeOfVariableNamed: aVariableName
 				ifAbsent: [ self error: (self class variableNotFoundErrorDescriptionFor: aVariableName in: aMethod) ]) ]! !
 
 !MCPLiveTypingToolBox class methodsFor: 'error descriptions' stamp: 'HAW 24/Aug/2026, 11:39:00 pm (UTC)'!
@@ -442,14 +442,14 @@ typesOfMethodVariableToolName
 
 	^'types_of_method_variable'! !
 
-!MCPLiveTypingToolBox class methodsFor: 'descriptions' stamp: 'HAW 1/Sep/2026, 7:00:38 pm (UTC)'!
+!MCPLiveTypingToolBox class methodsFor: 'descriptions' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
 howTypesAreListedDescription
 
 	"Answer how a client reads a list of types, which every tool and decorator that answers one
 	says, so that the marks in it are not read as classes."
 
-	^' A list of types is led by the class they all inherit from, or by ', VariableTypeInfo anyTypeMark,
-		' when the only one they share is Object, and ends with ', VariableTypeInfo canBeNilMark,
+	^' A list of types is led by the class they all inherit from, or by ', LiveType anyTypeMark,
+		' when the only one they share is Object, and ends with ', LiveType canBeNilMark,
 		' when nil was assigned too. A capitalized name is a class and a lowercase one is a mark. A variable that held a single class is listed as that class alone.'! !
 
 !MCPMessageSend methodsFor: 'initialization' stamp: 'HAW 8/Sep/2026, 11:14:22 pm (UTC)'!
@@ -551,6 +551,69 @@ startOf: aSendNode in: aMethodNode
 
 	^(aMethodNode rangeForNode: aSendNode ifAbsent: [ 0 to: 0 ]) first! !
 
+!LiveType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+describedTypesNames
+
+	"Answer my types the way they are printed, as a list: led by the name of the one they all
+	inherit from, or by any when they share none, and closed by can be nil when nil was one of
+	them. A class name is capitalized and a mark is not, so one is told from the other."
+
+	self subclassResponsibility! !
+
+!LiveType class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+anyTypeMark
+
+	"Answer what leads a list of types that share no supertype other than Object."
+
+	^'any'! !
+
+!LiveType class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+canBeNilMark
+
+	"Answer what closes a list of types when nil was assigned too."
+
+	^'can be nil'! !
+
+!ClassLiveType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+describedTypesNames
+
+	^{ class typeName asString }! !
+
+!DynamicType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+describedTypesNames
+
+	^{ self typeName }! !
+
+!EmptyLiveType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+describedTypesNames
+
+	^#()! !
+
+!ManyClassesLiveType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+commonSupertypeName
+
+	^self class anyTypeMark! !
+
+!ManyClassesLiveType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+describedTypesNames
+
+	^{ self commonSupertypeName }, self typesNames! !
+
+!ManyClassesLiveType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+typesNames
+
+	^(self classes collect: [ :eachClass | eachClass typeName asString ]) asArray sort! !
+
+!CommonSuperclassLiveType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+commonSupertypeName
+
+	^commonSuperclass typeName asString! !
+
+!NilableLiveType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
+describedTypesNames
+
+	^type describedTypesNames copyWith: self class canBeNilMark! !
+
 !VariableTypeInfo methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 1/Sep/2026, 6:58:50 pm (UTC)'!
 commonSupertypeName
 
@@ -584,32 +647,28 @@ typesNamesWithoutNil
 	^((self types reject: [ :eachType | eachType = UndefinedObject ])
 		collect: [ :eachType | eachType typeName asString ]) asArray sort! !
 
-!VariableTypeInfo class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 1/Sep/2026, 6:58:55 pm (UTC)'!
+!VariableTypeInfo class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
 anyTypeMark
 
-	"Answer what leads a list of types that share no supertype other than Object."
+	^LiveType anyTypeMark! !
 
-	^'any'! !
-
-!VariableTypeInfo class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 1/Sep/2026, 6:58:59 pm (UTC)'!
+!VariableTypeInfo class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
 canBeNilMark
 
-	"Answer what closes a list of types when nil was assigned too."
-
-	^'can be nil'! !
+	^LiveType canBeNilMark! !
 
 !VariableTypeInfo class methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 8/Sep/2026, 11:14:40 pm (UTC)'!
 describedTypesNamesOf: someTypes
 
 	^(self new initializeRawTypes: someTypes asArray) describedTypesNames! !
 
-!VariablesTypes methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 1/Sep/2026, 6:59:05 pm (UTC)'!
+!VariablesTypes methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:22:06 pm (UTC)'!
 addDescribedTypesNamesByVariableTo: aDictionaryOfTypesNamesByVariable
 
 	self typesInfoDo: [ :eachTypeInfo |
 		aDictionaryOfTypesNamesByVariable
 			at: eachTypeInfo variableName asString
-			put: eachTypeInfo describedTypesNames ].
+			put: eachTypeInfo liveType describedTypesNames ].
 
 	^aDictionaryOfTypesNamesByVariable! !
 
