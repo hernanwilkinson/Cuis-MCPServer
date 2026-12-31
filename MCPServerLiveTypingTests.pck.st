@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:25:27 pm'!
-'Description Ask for the types of the instance variable of the probe in one place'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:15:27 pm'!
+'Description Send to what the probe is handed without guarding the send against nil'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -36,12 +36,14 @@ setUp
 	(probeClass >> #mcpHold:) initializeTypeInformation.
 	(probeClass >> #mcpAnswerSelf) initializeTypeInformation! !
 
-!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:18:10 pm (UTC)'!
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
 compileProbeSendingToWhatItIsHanded
+
+	"The send is not guarded against nil, so that nil stays among the types of its receiver where the send is written. Nil does not understand it, and that is handled."
 
 	probeClass compile: 'mcpSendTo: anObject
 
-	^anObject ifNotNil: [ anObject mcpAnswered ]' classified: 'probing'.
+	^[ anObject mcpAnswered ] on: MessageNotUnderstood do: [ :aMessageNotUnderstood | nil ]' classified: 'probing'.
 	(probeClass >> #mcpSendTo:) initializeTypeInformation! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 25/Aug/2026, 10:37:32 am (UTC)'!
