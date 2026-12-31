@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:16:05 pm'!
-'Description Describe what a message send answers from the live type its receiver has in the context of the send'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:16:47 pm'!
+'Description Say that message_sends_of_method lists the classes the conditions guarding a send leave its receiver'!
 !provides: 'MCPServerLiveTyping' '1.27.0'!
 !requires: 'MCPServer' '0.0.0' '*.*.*'!
 !requires: 'LiveTyping' '0.0.0' '*.*.*'!
@@ -372,12 +372,12 @@ actualSendersOfTool
 				ifTrue: [ sureAndPossibleSenders first , sureAndPossibleSenders second ]
 				ifFalse: [ sureAndPossibleSenders first ]) ]! !
 
-!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 9/Sep/2026, 2:08:14 am (UTC)'!
+!MCPLiveTypingToolBox methodsFor: 'tool creation' stamp: 'HAW 31/Dec/2026, 10:16:35 pm (UTC)'!
 messageSendsOfMethodTool
 
 	^MCPPluggableTool
 		named: self class messageSendsOfMethodToolName
-		describedBy: 'List every message send written in a method, in the order they are written, each with the classes LiveTyping saw its receiver hold, the methods the send really reaches, and the classes the send answered. The methods reached are the implementors of the selector in the hierarchy of each class the receiver was seen holding, classes that need not share a hierarchy, because a send in source code reaches whatever its receiver turned out to be. A send to something LiveTyping never saw hold anything reaches no method here, and a send the compiler inlines, such as ifTrue:, is not listed.',
+		describedBy: 'List every message send written in a method, in the order they are written, each with the classes LiveTyping saw its receiver hold, the methods the send really reaches, and the classes the send answered. The classes of a receiver are the ones left by the conditions that guard the send: inside ifNotNil: it is not nil, and where its class was tested it is only the classes that pass the test. The methods reached are the implementors of the selector in the hierarchy of each class the receiver was seen holding, classes that need not share a hierarchy, because a send in source code reaches whatever its receiver turned out to be. A send to something LiveTyping never saw hold anything reaches no method here, and a send the compiler inlines, such as ifTrue:, is not listed.',
 			self class howTypesAreListedDescription
 		properties: {
 			MCPMethodProperty default.
