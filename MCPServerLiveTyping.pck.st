@@ -1,10 +1,20 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 5:24:55 pm'!
-'Description Remove the listing of types from the type info that the live type replaces'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:15:50 pm'!
+'Description Describe a message send from the live type its receiver has in the context of the send'!
 !provides: 'MCPServerLiveTyping' '1.27.0'!
 !requires: 'MCPServer' '0.0.0' '*.*.*'!
 !requires: 'LiveTyping' '0.0.0' '*.*.*'!
 SystemOrganization addCategory: #MCPServerLiveTyping!
 
+
+!classDefinition: #MCPMessageSendsCollector category: #MCPServerLiveTyping!
+MessageSendsInContextVisitor subclass: #MCPMessageSendsCollector
+	instanceVariableNames: 'method methodNode smalltalk sends'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'MCPServerLiveTyping'!
+!classDefinition: 'MCPMessageSendsCollector class' category: #MCPServerLiveTyping!
+MCPMessageSendsCollector class
+	instanceVariableNames: ''!
 
 !classDefinition: #MCPActualImplementorsDecorator category: #MCPServerLiveTyping!
 MCPToolDecorator subclass: #MCPActualImplementorsDecorator
@@ -58,7 +68,7 @@ MCPLiveTypingToolBox class
 
 !classDefinition: #MCPMessageSend category: #MCPServerLiveTyping!
 Object subclass: #MCPMessageSend
-	instanceVariableNames: 'node method smalltalk incompleteTypeInfoReasons'
+	instanceVariableNames: 'node method contextApplier smalltalk incompleteTypeInfoReasons'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'MCPServerLiveTyping'!
@@ -66,6 +76,9 @@ Object subclass: #MCPMessageSend
 MCPMessageSend class
 	instanceVariableNames: ''!
 
+
+!MCPMessageSendsCollector commentStamp: '<historical>'!
+I collect the message sends of a method, each one with the context applier that the conditions guarding it leave, so that a send says the types its receiver has where it is written.!
 
 !MCPActualImplementorsDecorator commentStamp: '<historical>'!
 I add to the methods that implement a selector the ones a send to an object of a named class could really reach.!
@@ -80,6 +93,35 @@ I add to the source of a method the classes LiveTyping saw it answer and saw its
 I am the tools that read the type information LiveTyping gathers.
 
 Types here are what was seen and not what was declared: they are the classes a variable held, a parameter was sent or a method answered while the image ran, so code that has not run yet has none.!
+
+!MCPMessageSendsCollector methodsFor: 'initialization' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+initializeIn: aCompiledMethod parsedAs: aMethodNode using: aSmalltalk
+
+	method := aCompiledMethod.
+	methodNode := aMethodNode.
+	smalltalk := aSmalltalk.
+	contextApplier := GeneralContextApplier new! !
+
+!MCPMessageSendsCollector methodsFor: 'evaluating' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+value
+
+	sends := OrderedCollection new.
+	methodNode accept: self.
+
+	^sends! !
+
+!MCPMessageSendsCollector methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+visitMessageSend: aMessageNode
+
+	"A send the compiler inlines, such as ifTrue:, is not a message send when the method runs."
+
+	aMessageNode isOptimized ifFalse: [
+		sends add: (MCPMessageSend of: aMessageNode in: method within: contextApplier using: smalltalk) ]! !
+
+!MCPMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+in: aCompiledMethod parsedAs: aMethodNode using: aSmalltalk
+
+	^self new initializeIn: aCompiledMethod parsedAs: aMethodNode using: aSmalltalk! !
 
 !MCPActualImplementorsDecorator methodsFor: 'tool' stamp: 'HAW 7/Sep/2026, 11:44:16 pm (UTC)'!
 addedProperties
@@ -452,11 +494,12 @@ howTypesAreListedDescription
 		' when the only one they share is Object, and ends with ', LiveType canBeNilMark,
 		' when nil was assigned too. A capitalized name is a class and a lowercase one is a mark. A variable that held a single class is listed as that class alone.'! !
 
-!MCPMessageSend methodsFor: 'initialization' stamp: 'HAW 8/Sep/2026, 11:14:22 pm (UTC)'!
-initializeOf: aMessageNode in: aCompiledMethod using: aSmalltalk
+!MCPMessageSend methodsFor: 'initialization' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+initializeOf: aMessageNode in: aCompiledMethod within: aContextApplier using: aSmalltalk
 
 	node := aMessageNode.
 	method := aCompiledMethod.
+	contextApplier := aContextApplier.
 	smalltalk := aSmalltalk.
 	incompleteTypeInfoReasons := Set new! !
 
@@ -470,6 +513,11 @@ selector
 
 	^node selector key! !
 
+!MCPMessageSend methodsFor: 'accessing' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+startIn: aMethodNode
+
+	^(aMethodNode rangeForNode: node ifAbsent: [ 0 to: 0 ]) first! !
+
 !MCPMessageSend methodsFor: 'types' stamp: 'HAW 28/Dec/2026, 8:22:47 pm (UTC)'!
 implementorsFor: aReceiverLiveType
 
@@ -479,10 +527,13 @@ implementorsFor: aReceiverLiveType
 			yourself ])
 		reject: [ :eachImplementor | eachImplementor isKindOf: NotImplementedMethod ]! !
 
-!MCPMessageSend methodsFor: 'types' stamp: 'HAW 28/Dec/2026, 8:22:47 pm (UTC)'!
+!MCPMessageSend methodsFor: 'types' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
 receiverLiveType
 
-	^node receiverOrCascadeReceiver liveTypeIn: method addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
+	^node receiverOrCascadeReceiver
+		liveTypeIn: method
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
+		within: contextApplier! !
 
 !MCPMessageSend methodsFor: 'types' stamp: 'HAW 28/Dec/2026, 8:22:47 pm (UTC)'!
 returnLiveType
@@ -515,41 +566,20 @@ namesOf: someMethodReferences
 
 	^(someMethodReferences collect: [ :eachReference | eachReference stringVersion ]) asArray sort! !
 
-!MCPMessageSend class methodsFor: 'instance creation' stamp: 'HAW 8/Sep/2026, 11:14:13 pm (UTC)'!
+!MCPMessageSend class methodsFor: 'instance creation' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
 allIn: aCompiledMethod using: aSmalltalk
 
-	| methodNode |
+	| methodNode sends |
 
 	methodNode := aCompiledMethod methodNode.
+	sends := (MCPMessageSendsCollector in: aCompiledMethod parsedAs: methodNode using: aSmalltalk) value.
 
-	^(self sendNodesOf: methodNode inSourceOrder: methodNode)
-		collect: [ :eachNode | self of: eachNode in: aCompiledMethod using: aSmalltalk ]! !
+	^sends asArray sort: [ :aSend :anotherSend | (aSend startIn: methodNode) <= (anotherSend startIn: methodNode) ]! !
 
-!MCPMessageSend class methodsFor: 'instance creation' stamp: 'HAW 8/Sep/2026, 11:14:11 pm (UTC)'!
-of: aMessageNode in: aCompiledMethod using: aSmalltalk
+!MCPMessageSend class methodsFor: 'instance creation' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+of: aMessageNode in: aCompiledMethod within: aContextApplier using: aSmalltalk
 
-	^self new initializeOf: aMessageNode in: aCompiledMethod using: aSmalltalk! !
-
-!MCPMessageSend class methodsFor: 'instance creation - private' stamp: 'HAW 8/Sep/2026, 11:14:18 pm (UTC)'!
-isASend: aParseNode
-
-	^aParseNode isMessageNode and: [ aParseNode isOptimized not ]! !
-
-!MCPMessageSend class methodsFor: 'instance creation - private' stamp: 'HAW 8/Sep/2026, 11:14:15 pm (UTC)'!
-sendNodesOf: aMethodNode inSourceOrder: aMethodNodeWithRanges
-
-	| sendNodes |
-
-	sendNodes := OrderedCollection new.
-	aMethodNode nodesDo: [ :eachNode | (self isASend: eachNode) ifTrue: [ sendNodes add: eachNode ] ].
-
-	^sendNodes asArray sort: [ :aSendNode :anotherSendNode |
-		(self startOf: aSendNode in: aMethodNodeWithRanges) <= (self startOf: anotherSendNode in: aMethodNodeWithRanges) ]! !
-
-!MCPMessageSend class methodsFor: 'instance creation - private' stamp: 'HAW 8/Sep/2026, 11:14:20 pm (UTC)'!
-startOf: aSendNode in: aMethodNode
-
-	^(aMethodNode rangeForNode: aSendNode ifAbsent: [ 0 to: 0 ]) first! !
+	^self new initializeOf: aMessageNode in: aCompiledMethod within: aContextApplier using: aSmalltalk! !
 
 !LiveType methodsFor: '*MCPServerLiveTyping' stamp: 'HAW 28/Dec/2026, 8:20:09 pm (UTC)'!
 describedTypesNames
