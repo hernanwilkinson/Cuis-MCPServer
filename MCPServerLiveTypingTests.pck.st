@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:15:29 pm'!
-'Description Add failing test for a send inside a guard saying the classes the guard leaves its receiver'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:15:52 pm'!
+'Description Add failing test for a send inside a guard against nil not saying nil does not implement it'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -222,6 +222,13 @@ testAMethodThatAnswersItsReceiverSaysSo
 			yourself))
 		equals: #('self')
 ! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+testASendInsideAGuardAgainstNilDoesNotSayNilDoesNotImplementIt
+
+	self sendFromTheProbeToAChildAndNilInsideAGuardAgainstNil.
+
+	self assert: (self sendOfTheProbeInsideAGuardAgainstNil at: 'incompleteTypeInfo') isEmpty! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
 testASendInsideAGuardSaysTheClassesTheGuardLeavesItsReceiver
