@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:15:27 pm'!
-'Description Send to what the probe is handed without guarding the send against nil'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:15:29 pm'!
+'Description Add failing test for a send inside a guard saying the classes the guard leaves its receiver'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -125,6 +125,29 @@ sendFromTheProbeToAChildAndNil
 		mcpSendTo: childClass new;
 		mcpSendTo: nil! !
 
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+sendFromTheProbeToAChildAndNilInsideAGuardAgainstNil
+
+	| childClass |
+
+	childClass := self defineProbeHierarchy.
+	probeClass compile: 'mcpSendWhenNotNilTo: anObject
+
+	^anObject ifNotNil: [ anObject mcpAnswered ]' classified: 'probing'.
+	(probeClass >> #mcpSendWhenNotNilTo:) initializeTypeInformation.
+	probeClass new
+		mcpSendWhenNotNilTo: childClass new;
+		mcpSendWhenNotNilTo: nil! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+sendOfTheProbeInsideAGuardAgainstNil
+
+	^(self jsonAnswerOf: MCPLiveTypingToolBox messageSendsOfMethodToolName with: (Dictionary new
+		at: 'className' put: 'MCPLiveTypingProbe';
+		at: 'selector' put: 'mcpSendWhenNotNilTo:';
+		at: 'sentSelector' put: 'mcpAnswered';
+		yourself)) first! !
+
 !MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:18:10 pm (UTC)'!
 sendOfTheProbeToWhatItIsHanded
 
@@ -199,6 +222,15 @@ testAMethodThatAnswersItsReceiverSaysSo
 			yourself))
 		equals: #('self')
 ! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+testASendInsideAGuardSaysTheClassesTheGuardLeavesItsReceiver
+
+	self sendFromTheProbeToAChildAndNilInsideAGuardAgainstNil.
+
+	self
+		assert: (self sendOfTheProbeInsideAGuardAgainstNil at: 'receiverTypes')
+		equals: #('MCPLiveTypingProbeChild')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 8/Sep/2026, 11:15:31 pm (UTC)'!
 testASendReachesTheMethodsItsReceiverClassesReallyImplement
