@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:15:50 pm'!
-'Description Describe a message send from the live type its receiver has in the context of the send'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:16:05 pm'!
+'Description Describe what a message send answers from the live type its receiver has in the context of the send'!
 !provides: 'MCPServerLiveTyping' '1.27.0'!
 !requires: 'MCPServer' '0.0.0' '*.*.*'!
 !requires: 'LiveTyping' '0.0.0' '*.*.*'!
@@ -535,10 +535,13 @@ receiverLiveType
 		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 		within: contextApplier! !
 
-!MCPMessageSend methodsFor: 'types' stamp: 'HAW 28/Dec/2026, 8:22:47 pm (UTC)'!
+!MCPMessageSend methodsFor: 'types' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
 returnLiveType
 
-	^node liveTypeIn: method addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
+	^node
+		liveTypeIn: method
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
+		within: contextApplier! !
 
 !MCPMessageSend methodsFor: 'describing' stamp: 'HAW 28/Dec/2026, 8:22:47 pm (UTC)'!
 description
