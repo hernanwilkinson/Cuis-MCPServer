@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:15:52 pm'!
-'Description Add failing test for a send inside a guard against nil not saying nil does not implement it'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:16:19 pm'!
+'Description Add test for a send inside a guard reaching only the methods of the classes the guard leaves its receiver'!
 !provides: 'MCPServerLiveTypingTests' '1.21.0'!
 !requires: 'MCPServerTests' '0.0.0' '*.*.*'!
 !requires: 'MCPServerLiveTyping' '0.0.0' '*.*.*'!
@@ -113,6 +113,21 @@ sendFromTheProbeToAChildAndAStranger
 	probeClass new
 		mcpSendTo: childClass new;
 		mcpSendTo: strangerClass new! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+sendFromTheProbeToAChildAndAStrangerInsideAGuardForProbes
+
+	| childClass strangerClass |
+
+	childClass := self defineProbeHierarchy.
+	strangerClass := self defineProbeStranger.
+	probeClass compile: 'mcpSendWhenAProbeTo: anObject
+
+	^(anObject isKindOf: MCPLiveTypingProbe) ifTrue: [ anObject mcpAnswered ]' classified: 'probing'.
+	(probeClass >> #mcpSendWhenAProbeTo:) initializeTypeInformation.
+	probeClass new
+		mcpSendWhenAProbeTo: childClass new;
+		mcpSendWhenAProbeTo: strangerClass new! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'test support' stamp: 'HAW 28/Dec/2026, 8:18:46 pm (UTC)'!
 sendFromTheProbeToAChildAndNil
@@ -229,6 +244,23 @@ testASendInsideAGuardAgainstNilDoesNotSayNilDoesNotImplementIt
 	self sendFromTheProbeToAChildAndNilInsideAGuardAgainstNil.
 
 	self assert: (self sendOfTheProbeInsideAGuardAgainstNil at: 'incompleteTypeInfo') isEmpty! !
+
+!MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
+testASendInsideAGuardReachesOnlyTheMethodsOfTheClassesTheGuardLeavesItsReceiver
+
+	| sendInsideTheGuard |
+
+	self sendFromTheProbeToAChildAndAStrangerInsideAGuardForProbes.
+
+	sendInsideTheGuard := (self jsonAnswerOf: MCPLiveTypingToolBox messageSendsOfMethodToolName with: (Dictionary new
+		at: 'className' put: 'MCPLiveTypingProbe';
+		at: 'selector' put: 'mcpSendWhenAProbeTo:';
+		at: 'sentSelector' put: 'mcpAnswered';
+		yourself)) first.
+
+	self
+		assert: (sendInsideTheGuard at: 'implementors')
+		equals: #('MCPLiveTypingProbe mcpAnswered' 'MCPLiveTypingProbeChild mcpAnswered')! !
 
 !MCPLiveTypingToolBoxTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 10:15:09 pm (UTC)'!
 testASendInsideAGuardSaysTheClassesTheGuardLeavesItsReceiver
